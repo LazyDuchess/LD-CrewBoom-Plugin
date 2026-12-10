@@ -1,4 +1,4 @@
-using CrewBoom.Data;
+﻿using CrewBoom.Data;
 using HarmonyLib;
 using Reptile;
 using System;

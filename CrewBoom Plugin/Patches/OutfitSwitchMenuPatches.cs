@@ -1,4 +1,4 @@
-
+﻿
 
 using BepInEx.Logging;
 using CrewBoom.Data;

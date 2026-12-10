@@ -1,4 +1,4 @@
-using BepInEx.Logging;
+﻿using BepInEx.Logging;
 using CrewBoom.Behaviours;
 using CrewBoom.Compatibility;
 using CrewBoom.Data;
@@ -44,7 +44,6 @@ namespace CrewBoom.Patches
             if (!__instance.isAI && setChar > Characters.MAX &&
                 CharacterDatabase.GetFirstOrConfigCharacterId(setChar, out Guid outfitGuid))
                 setOutfit = OutfitUnlocks.GetAvailableOutfitOrFallback(outfitGuid, setOutfit);
-
             var streamingComp = PlayerStreamingComponent.GetOrCreate(__instance);
             streamingComp.SetCharacter(setChar, setOutfit, preload);
 
@@ -115,7 +114,6 @@ namespace CrewBoom.Patches
             return false;
         }
     }
-
     [HarmonyPatch(typeof(Player), nameof(Player.SetCurrentMoveStyleEquipped))]
     public class PlayerSetMovestyleEquipped
     {

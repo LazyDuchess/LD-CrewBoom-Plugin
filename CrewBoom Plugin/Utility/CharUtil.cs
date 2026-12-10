@@ -1,4 +1,4 @@
-using CrewBoom.Utility;
+﻿using CrewBoom.Utility;
 using CrewBoomMono;
 using Reptile;
 using System;
