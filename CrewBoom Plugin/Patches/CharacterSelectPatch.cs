@@ -1,4 +1,4 @@
-﻿using CrewBoom.Data;
+using CrewBoom.Data;
 using HarmonyLib;
 using Reptile;
 using System;
@@ -143,8 +143,10 @@ namespace CrewBoom.Patches
             {
                 //SetCharacterName
                 ___characterNameLabel.text = customCharacter.StreamData.Name;
+
                 //SetCharacterOutfitsUnlocked
-                ___characterUnlockedOutfitCountLabel.text = "4/4";
+                ___characterUnlockedOutfitCountLabel.text = OutfitUnlocks.GetUnlockedOutfitCount(
+                    Guid.Parse(customCharacter.StreamData.Id)) + "/4";
                 if (CharacterSaveSlots.GetCharacterData(Guid.Parse(customCharacter.StreamData.Id), out CharacterProgress data))
                 {
                     __instance.SetCharacterSelectUIMoveStyle(data.moveStyle);
