@@ -1,4 +1,5 @@
 ﻿using BepInEx.Logging;
+using CrewBoom.Behaviours;
 using CrewBoom.Data;
 using CrewBoomMono;
 using HarmonyLib;
@@ -9,6 +10,20 @@ using UnityEngine.Playables;
 
 namespace CrewBoom.Patches
 {
+    [HarmonyPatch(typeof(SequenceHandler), nameof(SequenceHandler.ReplacePlayerVisualsInCutscene))]
+    public class SequencePlayerVisualsPatch
+    {
+        public static void Prefix(SequenceHandler __instance)
+        {
+            if (__instance.sequence == null || __instance.sequence.transform.FindRecursive("CutscenePlayerVisuals") == null) return;
+            var ply = WorldHandler.instance != null ? WorldHandler.instance.GetCurrentPlayer() : null;
+            if (ply != null)
+            {
+                var stream = PlayerStreamingComponent.GetOrCreate(ply);
+                stream.WaitForLoadSync(); // make sure streamed character is built before replacing player visual to fix benni's cutscene
+            }
+        }
+    }
     [HarmonyPatch(typeof(SequenceHandler), nameof(SequenceHandler.ReplaceMaterialsOnCharactersInCutscene))]
     public class SequenceCharacterModelPatch
     {
