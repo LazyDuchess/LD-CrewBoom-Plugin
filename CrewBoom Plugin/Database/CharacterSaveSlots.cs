@@ -22,11 +22,11 @@ namespace CrewBoom
 
         public static void LoadSlot(int slot)
         {
+            _progressLookup.Clear();
+            OutfitUnlocks.OnSlotChanged();
+            CurrentSaveSlot = new CharacterSaveSlot();
             if (!Directory.Exists(SAVE_PATH))
-            {
                 Directory.CreateDirectory(SAVE_PATH);
-                return;
-            }
 
             string slotPath = Path.Combine(SAVE_PATH, slot.ToString() + SLOT_FILE_EXTENSION);
             if (File.Exists(slotPath))

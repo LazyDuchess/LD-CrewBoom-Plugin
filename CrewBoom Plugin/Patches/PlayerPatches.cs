@@ -14,7 +14,7 @@ namespace CrewBoom.Patches
     [HarmonyPatch(typeof(Player), nameof(Player.SetCharacter))]
     public class PlayerInitOverridePatch
     {
-        public static void Prefix(Player __instance, ref Characters setChar, int setOutfit)
+        public static void Prefix(Player __instance, ref Characters setChar, ref int setOutfit)
         {
             if (CharacterDatabase.HasCharacterOverride)
             {
@@ -40,8 +40,13 @@ namespace CrewBoom.Patches
                     preload = true;
                 }
             }
+
+            if (!__instance.isAI && setChar > Characters.MAX &&
+                CharacterDatabase.GetFirstOrConfigCharacterId(setChar, out Guid outfitGuid))
+                setOutfit = OutfitUnlocks.GetAvailableOutfitOrFallback(outfitGuid, setOutfit);
             var streamingComp = PlayerStreamingComponent.GetOrCreate(__instance);
             streamingComp.SetCharacter(setChar, setOutfit, preload);
+
         }
 
         public static void Postfix(Player __instance, Characters setChar)
@@ -74,6 +79,12 @@ namespace CrewBoom.Patches
     {
         public static bool Prefix(int setOutfit, Player __instance, CharacterVisual ___characterVisual, Characters ___character)
         {
+            if (!__instance.isAI && ___character > Characters.MAX &&
+                CharacterDatabase.GetFirstOrConfigCharacterId(___character, out Guid outfitGuid))
+            {
+                setOutfit = OutfitUnlocks.GetAvailableOutfitOrFallback(outfitGuid, setOutfit);
+            }
+
             var streamingComp = PlayerStreamingComponent.GetOrCreate(__instance);
             streamingComp.SetOutfit(setOutfit);
 

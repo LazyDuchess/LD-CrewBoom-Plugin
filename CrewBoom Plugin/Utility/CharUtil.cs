@@ -83,7 +83,7 @@ namespace CrewBoom
             {
                 if (CharacterSaveSlots.GetCharacterData(guid, out CharacterProgress data))
                 {
-                    outfit = data.outfit;
+                    outfit = OutfitUnlocks.GetAvailableOutfitOrFallback(guid, data.outfit);
                 }
             }
             else

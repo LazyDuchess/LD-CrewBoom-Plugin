@@ -4,6 +4,7 @@ using BepInEx.Logging;
 using CrewBoom.Data;
 using CrewBoomMono;
 using HarmonyLib;
+using System;
 using Reptile;
 using System.Numerics;
 using UnityEngine;
@@ -21,6 +22,12 @@ namespace CrewBoom.Patches
             {
                 return false;
             }
+
+            // Don't preview locked outfits
+            if (SkinTextPatch.Character > Characters.MAX &&
+                CharacterDatabase.GetFirstOrConfigCharacterId(SkinTextPatch.Character, out var selectedGuid) &&
+                !OutfitUnlocks.IsOutfitUnlocked(selectedGuid, skinIndex))
+                return false;
 
             if (CharUtil.TrySetCustomOutfit(___previewCharacterVisual, skinIndex, out _))
             {
@@ -47,6 +54,10 @@ namespace CrewBoom.Patches
                     {
                         return false;
                     }
+
+                    if (!CharacterDatabase.GetFirstOrConfigCharacterId(___player.character, out var guid) ||
+                        !OutfitUnlocks.IsOutfitUnlocked(guid, skinIndex))
+                        return false;
 
                     ___buttonClicked = clickedButton;
                     Core.Instance.AudioManager.PlaySfxUI(SfxCollectionID.MenuSfx, AudioClipID.confirm, 0.0f);
@@ -104,7 +115,7 @@ namespace CrewBoom.Patches
                         int skinIndex = outfitIndex;
 
                         button.SetButtonVariables(() => __instance.SkinButtonSelected(button, skinIndex), true, nextButtonUp, nextButtonDown, ___normalGameFontType, ___selectedGameFontType, ___nonSelectableAlphaValue);
-                        button.interactable = true;
+                        button.interactable = OutfitUnlocks.IsOutfitUnlocked(Guid.Parse(customCharacter.StreamData.Id), outfitIndex); // Prevent outfit from being picked if not unlocked
                         button.onClick.RemoveAllListeners();
                         button.onClick.AddListener(() => __instance.SkinButtonClicked(button, skinIndex));
                         button.gameObject.SetActive(true);
